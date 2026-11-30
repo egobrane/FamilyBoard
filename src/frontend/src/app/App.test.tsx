@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -159,6 +159,8 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: /Open weather forecast: 72 degrees, Sunny/i }))
     await user.click(screen.getByRole('button', { name: 'Radar' }))
+    // Wait for the lazy map module independently of the DOM query timeout.
+    await act(async () => { await vi.dynamicImportSettled() })
     expect(await screen.findByLabelText('Interactive current weather radar map')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Play radar animation' })).toBeInTheDocument()
     expect(screen.getByRole('slider', { name: 'Radar animation time' })).toBeInTheDocument()

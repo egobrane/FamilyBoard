@@ -74,6 +74,8 @@ jobs:
       - name: Restore
         run: dotnet restore FamilyDashboard.sln
       - name: Build
+        env:
+          SixLaborsLicenseKey: ${{ secrets.SIXLABORS_LICENSE_KEY }}
         run: dotnet build FamilyDashboard.sln --configuration Release --no-restore
       - name: Test
         run: dotnet test FamilyDashboard.sln --configuration Release --no-build
@@ -92,6 +94,7 @@ jobs:
         uses: azure/cli@v2
         env:
           FAMILY_DASHBOARD_POSTGRES_ADMIN_PASSWORD: validation-only-placeholder-NotASecret1!
+          FAMILY_DASHBOARD_BACKEND_IMAGE: ghcr.io/egobrane/familyboard-backend@sha256:0000000000000000000000000000000000000000000000000000000000000000
           FAMILY_DASHBOARD_GOOGLE_CLIENT_SECRET: validation-only-placeholder-not-a-secret
         with:
           inlineScript: |
@@ -102,7 +105,9 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
       - name: Build backend production image
-        run: docker build --file src/backend/FamilyDashboard.Api/Dockerfile --target production --tag family-dashboard-api:ci .
+        env:
+          SixLaborsLicenseKey: ${{ secrets.SIXLABORS_LICENSE_KEY }}
+        run: docker build --secret id=sixlabors_license,env=SixLaborsLicenseKey --file src/backend/FamilyDashboard.Api/Dockerfile --target production --tag family-dashboard-api:ci .
       - name: Build frontend production image
         run: docker build --build-arg VITE_API_BASE_URL=https://api.example.invalid --file src/frontend/Dockerfile --target production --tag family-dashboard-web:ci src/frontend
       - name: Render K3s manifests

@@ -1,13 +1,38 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
+import { MemberAvatar } from './MemberAvatar'
+import type { HouseholdMemberPhotoResponse } from '../lib/api'
+import { useTouchKeyboard, type TouchKeyboardPreference } from '../features/touch-keyboard/TouchKeyboardProvider'
+import { useTheme, type ThemePreference } from '../features/theme/ThemeProvider'
 
-function initials(displayName: string) {
-  const parts = displayName.trim().split(/\s+/).filter(Boolean)
-  return parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || '?'
+const keyboardPreferenceLabels: Record<TouchKeyboardPreference, string> = {
+  auto: 'Auto',
+  on: 'On',
+  off: 'Off',
+}
+
+function nextKeyboardPreference(current: TouchKeyboardPreference): TouchKeyboardPreference {
+  if (current === 'auto') return 'on'
+  if (current === 'on') return 'off'
+  return 'auto'
+}
+
+const themePreferenceLabels: Record<ThemePreference, string> = {
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
+}
+
+function nextThemePreference(current: ThemePreference): ThemePreference {
+  if (current === 'system') return 'light'
+  if (current === 'light') return 'dark'
+  return 'system'
 }
 
 interface AccountMenuProps {
   displayName: string
+  avatarColor: string | null
+  photo: HouseholdMemberPhotoResponse | null
   canSwitchHouseholds: boolean
   householdSettingsPath?: string
   parentAccessPath?: string
@@ -20,6 +45,8 @@ interface AccountMenuProps {
 
 export function AccountMenu({
   displayName,
+  avatarColor,
+  photo,
   canSwitchHouseholds,
   householdSettingsPath,
   parentAccessPath,
@@ -29,6 +56,8 @@ export function AccountMenu({
   onLogout,
   onLockParentAccess,
 }: AccountMenuProps) {
+  const { preference: keyboardPreference, setPreference: setKeyboardPreference } = useTouchKeyboard()
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme()
   const [isOpen, setIsOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -61,7 +90,7 @@ export function AccountMenu({
         ref={buttonRef}
         type="button"
       >
-        {initials(displayName)}
+        <MemberAvatar member={{ displayName, avatarColor, photo }} />
       </button>
       {isOpen && (
         <div aria-label="Account actions" className="account-menu__panel" role="menu">
@@ -83,6 +112,22 @@ export function AccountMenu({
               Parent access
             </Link>
           )}
+          <button
+            aria-label={`Appearance setting: ${themePreferenceLabels[themePreference]}. Activate to change.`}
+            onClick={() => setThemePreference(nextThemePreference(themePreference))}
+            role="menuitem"
+            type="button"
+          >
+            Appearance: {themePreferenceLabels[themePreference]}
+          </button>
+          <button
+            aria-label={`On-screen keyboard setting: ${keyboardPreferenceLabels[keyboardPreference]}. Activate to change.`}
+            onClick={() => setKeyboardPreference(nextKeyboardPreference(keyboardPreference))}
+            role="menuitem"
+            type="button"
+          >
+            On-screen keyboard: {keyboardPreferenceLabels[keyboardPreference]}
+          </button>
           {isSharedDisplay && isParentElevated && (
             <button
               disabled={isBusy}

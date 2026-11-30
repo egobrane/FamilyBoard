@@ -1,25 +1,17 @@
 import { Link, useLocation } from 'react-router'
-
-const navigationItems = [
-  { id: 'home', label: 'Home', icon: '⌂', to: '/' },
-  { id: 'calendar', label: 'Calendar', icon: '□', to: '/calendar' },
-  { id: 'chores', label: 'Chores', icon: '✓', to: '/#chores-preview' },
-  { id: 'rewards', label: 'Rewards', icon: '★', to: '/#rewards-preview' },
-] as const
+import { workspaceNavigationItems } from './workspaceNavigation'
 
 export function NavigationBar() {
   const location = useLocation()
   return (
     <nav className="navigation" aria-label="Primary navigation">
-      {navigationItems.map((item) => {
-        const current = item.id === 'calendar'
-          ? location.pathname === '/calendar'
-          : item.id === 'home'
-            ? location.pathname === '/' && location.hash === ''
-            : location.pathname === '/' && location.hash === `#${item.id}-preview`
+      {workspaceNavigationItems.map((item) => {
+        const current = item.id === 'home'
+          ? location.pathname === '/' && location.hash === ''
+          : location.pathname === `/${item.id}`
         return (
           <Link
-            aria-current={current ? item.id === 'chores' || item.id === 'rewards' ? 'location' : 'page' : undefined}
+            aria-current={current ? 'page' : undefined}
             className={`navigation__item ${current ? 'navigation__item--current' : ''}`}
             key={item.label}
             to={item.to}

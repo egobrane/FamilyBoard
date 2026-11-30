@@ -1,4 +1,5 @@
 param location string
+@maxLength(26)
 param nameStem string
 param tags object
 param infrastructureSubnetId string
@@ -15,14 +16,31 @@ param enableGoogleAuthentication bool
 param googleClientId string
 param googleClientSecretUri string
 param enableGoogleCalendar bool
+param enableGoogleCalendarEventCreation bool
+param enableGoogleCalendarEventManagement bool
 param googleCalendarClientId string
 param googleCalendarClientSecretUri string
+param enableGoogleTasks bool
+param enableGoogleTaskMutations bool
+param googleTasksClientId string
+param googleTasksClientSecretUri string
 param enableParentAccess bool
 param parentAccessPepperSecretUri string
 param runtimeIdentityId string
 param runtimeIdentityClientId string
 param dataProtectionBlobUri string
 param dataProtectionKeyIdentifier string
+param enableHouseholdMedia bool
+param householdPhotosContainerUri string
+param enableWeather bool
+param enableWeatherRadar bool
+param weatherRadarWmsUrl string
+param weatherRadarWmsLayer string
+param choreGenerationHorizonHours int
+param choreGenerationMaximumAssignmentsPerRun int
+@minValue(0)
+@maxValue(2)
+param apiMinimumReplicas int
 
 resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' existing = {
   name: last(split(logAnalyticsWorkspaceId, '/'))
@@ -115,6 +133,12 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
             keyVaultUrl: googleCalendarClientSecretUri
             identity: runtimeIdentityId
           }
+        ] : [], enableGoogleTasks ? [
+          {
+            name: 'google-tasks-client-secret'
+            keyVaultUrl: googleTasksClientSecretUri
+            identity: runtimeIdentityId
+          }
         ] : [])
     }
     template: {
@@ -179,6 +203,50 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
               name: 'DataProtection__ManagedIdentityClientId'
               value: runtimeIdentityClientId
             }
+            {
+              name: 'ChoreGeneration__HorizonHours'
+              value: string(choreGenerationHorizonHours)
+            }
+            {
+              name: 'ChoreGeneration__MaximumAssignmentsPerRun'
+              value: string(choreGenerationMaximumAssignmentsPerRun)
+            }
+            {
+              name: 'HouseholdMedia__Enabled'
+              value: string(enableHouseholdMedia)
+            }
+            {
+              name: 'HouseholdMedia__Provider'
+              value: 'AzureBlob'
+            }
+            {
+              name: 'HouseholdMedia__BlobContainerUri'
+              value: householdPhotosContainerUri
+            }
+            {
+              name: 'HouseholdMedia__ManagedIdentityClientId'
+              value: runtimeIdentityClientId
+            }
+            {
+              name: 'Weather__Enabled'
+              value: string(enableWeather)
+            }
+            {
+              name: 'Weather__Provider'
+              value: 'Nws'
+            }
+            {
+              name: 'Weather__RadarEnabled'
+              value: string(enableWeatherRadar)
+            }
+            {
+              name: 'Weather__RadarWmsUrl'
+              value: weatherRadarWmsUrl
+            }
+            {
+              name: 'Weather__RadarWmsLayer'
+              value: weatherRadarWmsLayer
+            }
           ], enableGoogleAuthentication ? [
             {
               name: 'Authentication__Google__ClientSecret'
@@ -199,6 +267,14 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
               value: 'true'
             }
             {
+              name: 'GoogleCalendar__EventCreationEnabled'
+              value: string(enableGoogleCalendarEventCreation)
+            }
+            {
+              name: 'GoogleCalendar__EventManagementEnabled'
+              value: string(enableGoogleCalendarEventManagement)
+            }
+            {
               name: 'GoogleCalendar__ClientId'
               value: googleCalendarClientId
             }
@@ -209,6 +285,27 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
             {
               name: 'GoogleCalendar__CallbackUrl'
               value: 'https://${apiHostname}/api/integrations/google-calendar/callback'
+            }
+          ] : [], enableGoogleTasks ? [
+            {
+              name: 'GoogleTasks__Enabled'
+              value: 'true'
+            }
+            {
+              name: 'GoogleTasks__MutationsEnabled'
+              value: string(enableGoogleTaskMutations)
+            }
+            {
+              name: 'GoogleTasks__ClientId'
+              value: googleTasksClientId
+            }
+            {
+              name: 'GoogleTasks__ClientSecret'
+              secretRef: 'google-tasks-client-secret'
+            }
+            {
+              name: 'GoogleTasks__CallbackUrl'
+              value: 'https://${apiHostname}/api/integrations/google-tasks/callback'
             }
           ] : [])
           probes: [
@@ -250,7 +347,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
         }
       ]
       scale: {
-        minReplicas: 0
+        minReplicas: apiMinimumReplicas
         maxReplicas: 2
         rules: [
           {
@@ -317,7 +414,67 @@ resource migrationJob 'Microsoft.App/jobs@2025-01-01' = {
   }
 }
 
+resource choreGeneratorJob 'Microsoft.App/jobs@2025-01-01' = {
+  name: '${nameStem}-chore'
+  location: location
+  tags: tags
+  properties: {
+    environmentId: environment.id
+    workloadProfileName: 'Consumption'
+    configuration: {
+      triggerType: 'Schedule'
+      replicaTimeout: 1800
+      replicaRetryLimit: 2
+      scheduleTriggerConfig: {
+        cronExpression: '7 * * * *'
+        parallelism: 1
+        replicaCompletionCount: 1
+      }
+      secrets: [
+        {
+          name: 'postgres-connection'
+          value: postgresConnectionString
+        }
+      ]
+    }
+    template: {
+      containers: [
+        {
+          name: 'generator'
+          image: backendImage
+          args: [
+            '--generate-chore-assignments'
+          ]
+          resources: {
+            cpu: json('0.25')
+            memory: '0.5Gi'
+          }
+          env: [
+            {
+              name: 'ASPNETCORE_ENVIRONMENT'
+              value: 'Staging'
+            }
+            {
+              name: 'ConnectionStrings__FamilyDashboard'
+              secretRef: 'postgres-connection'
+            }
+            {
+              name: 'ChoreGeneration__HorizonHours'
+              value: string(choreGenerationHorizonHours)
+            }
+            {
+              name: 'ChoreGeneration__MaximumAssignmentsPerRun'
+              value: string(choreGenerationMaximumAssignmentsPerRun)
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+
 output apiName string = api.name
 output apiDefaultHostname string = api.properties.configuration.ingress.fqdn
 output customDomainVerificationId string = environment.properties.customDomainConfiguration.customDomainVerificationId
 output migrationJobName string = migrationJob.name
+output choreGeneratorJobName string = choreGeneratorJob.name

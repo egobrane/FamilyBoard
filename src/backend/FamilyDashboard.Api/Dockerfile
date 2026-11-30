@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS development
 WORKDIR /workspace
 COPY global.json Directory.Build.props ./
@@ -6,7 +7,7 @@ RUN dotnet restore src/backend/FamilyDashboard.Api/FamilyDashboard.Api.csproj
 COPY . .
 
 FROM development AS build
-RUN dotnet publish src/backend/FamilyDashboard.Api/FamilyDashboard.Api.csproj \
+RUN --mount=type=secret,id=sixlabors_license,env=SixLaborsLicenseKey,required=true dotnet publish src/backend/FamilyDashboard.Api/FamilyDashboard.Api.csproj \
     --configuration Release \
     --no-restore \
     --output /app/publish \

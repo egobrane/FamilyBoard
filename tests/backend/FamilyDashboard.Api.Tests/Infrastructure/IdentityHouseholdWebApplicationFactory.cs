@@ -12,6 +12,11 @@ namespace FamilyDashboard.Api.Tests.Infrastructure;
 internal sealed class IdentityHouseholdWebApplicationFactory(
     string connectionString,
     bool enableCalendar = false,
+    bool enableCalendarEventCreation = false,
+    bool enableTasks = false,
+    bool enableTaskMutations = false,
+    string? householdMediaPath = null,
+    bool enableWeatherRadar = false,
     Action<IServiceCollection>? configureServices = null)
     : WebApplicationFactory<Program>
 {
@@ -20,11 +25,28 @@ internal sealed class IdentityHouseholdWebApplicationFactory(
         builder.UseSetting("ConnectionStrings:FamilyDashboard", connectionString);
         builder.UseSetting("ParentAccess:Enabled", "true");
         builder.UseSetting("GoogleCalendar:Enabled", enableCalendar.ToString());
+        builder.UseSetting(
+            "GoogleCalendar:EventCreationEnabled",
+            enableCalendarEventCreation.ToString());
         builder.UseSetting("GoogleCalendar:ClientId", enableCalendar ? "calendar-client-id" : "");
         builder.UseSetting("GoogleCalendar:ClientSecret", enableCalendar ? "calendar-client-secret" : "");
         builder.UseSetting("GoogleCalendar:CallbackUrl", enableCalendar
             ? "https://api.example.test/api/integrations/google-calendar/callback"
             : "");
+        builder.UseSetting("GoogleTasks:Enabled", enableTasks.ToString());
+        builder.UseSetting("GoogleTasks:MutationsEnabled", enableTaskMutations.ToString());
+        builder.UseSetting("GoogleTasks:ClientId", enableTasks ? "tasks-client-id" : "");
+        builder.UseSetting("GoogleTasks:ClientSecret", enableTasks ? "tasks-client-secret" : "");
+        builder.UseSetting("GoogleTasks:CallbackUrl", enableTasks
+            ? "https://api.example.test/api/integrations/google-tasks/callback" : "");
+        builder.UseSetting("HouseholdMedia:Enabled", (householdMediaPath is not null).ToString());
+        builder.UseSetting("Weather:Enabled", enableWeatherRadar.ToString());
+        builder.UseSetting("Weather:RadarEnabled", enableWeatherRadar.ToString());
+        if (householdMediaPath is not null)
+        {
+            builder.UseSetting("HouseholdMedia:StorageProvider", "FileSystem");
+            builder.UseSetting("HouseholdMedia:LocalPath", householdMediaPath);
+        }
         builder.UseSetting(
             "ParentAccess:Pepper",
             "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
@@ -59,7 +81,7 @@ internal sealed class PostgreSqlTestDatabase : IAsyncDisposable
     public FamilyDashboardDbContext DbContext { get; }
     public IdentityHouseholdWebApplicationFactory Factory { get; }
 
-    public static async Task<PostgreSqlTestDatabase> CreateAsync()
+    public static async Task<PostgreSqlTestDatabase> CreateAsync(string? householdMediaPath = null, bool enableWeatherRadar = false)
     {
         var connectionString = Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION_STRING")!;
         var options = new DbContextOptionsBuilder<FamilyDashboardDbContext>()
@@ -70,7 +92,10 @@ internal sealed class PostgreSqlTestDatabase : IAsyncDisposable
         await dbContext.Database.MigrateAsync();
         return new PostgreSqlTestDatabase(
             dbContext,
-            new IdentityHouseholdWebApplicationFactory(connectionString));
+            new IdentityHouseholdWebApplicationFactory(
+                connectionString,
+                householdMediaPath: householdMediaPath,
+                enableWeatherRadar: enableWeatherRadar));
     }
 
     public async ValueTask DisposeAsync()

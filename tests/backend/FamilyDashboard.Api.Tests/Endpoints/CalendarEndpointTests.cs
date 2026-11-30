@@ -61,6 +61,33 @@ public sealed class CalendarEndpointTests
     }
 
     [PostgreSqlFact]
+    public async Task EventCreationAuthorizationUsesIncrementalWriteScope()
+    {
+        await using var database = await PostgreSqlTestDatabase.CreateAsync();
+        var account = await AddAccountAsync(database, "Owner", "write-scope-calendar@example.test");
+        await using var factory = new IdentityHouseholdWebApplicationFactory(
+            Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION_STRING")!,
+            enableCalendar: true,
+            enableCalendarEventCreation: true);
+        using var client = Client(factory, account.Id);
+        var household = await BootstrapAsync(client, "Writable Calendar Household");
+
+        using var response = await client.PostAsJsonAsync(
+            $"/api/households/{household.Id}/calendar/authorization",
+            new BeginCalendarAuthorizationRequest(
+                $"/households/{household.Id}/calendars",
+                CalendarAuthorizationCapabilities.EventCreation));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var result = await response.Content.ReadFromJsonAsync<BeginCalendarAuthorizationResponse>();
+        Assert.NotNull(result);
+        var decoded = Uri.UnescapeDataString(result.AuthorizationUrl);
+        Assert.Contains(GoogleCalendarScopes.EventsWrite, decoded);
+        Assert.Contains(GoogleCalendarScopes.CalendarListReadOnly, decoded);
+        Assert.DoesNotContain(GoogleCalendarScopes.EventsReadOnly, decoded);
+    }
+
+    [PostgreSqlFact]
     public async Task CrossHouseholdAndLockedSharedDisplayFailClosed()
     {
         await using var database = await PostgreSqlTestDatabase.CreateAsync();
@@ -75,6 +102,9 @@ public sealed class CalendarEndpointTests
             $"/api/households/{firstHousehold.Id}/calendar/connection");
         Assert.Equal(HttpStatusCode.NotFound, crossResponse.StatusCode);
         Assert.Equal(ApiProblemCodes.HouseholdNotFound, await ProblemCodeAsync(crossResponse));
+        using var crossDisplaySettingsResponse = await secondClient.GetAsync(
+            $"/api/households/{firstHousehold.Id}/calendar/display-settings");
+        Assert.Equal(HttpStatusCode.NotFound, crossDisplaySettingsResponse.StatusCode);
 
         var session = new UserSession
         {
@@ -94,9 +124,21 @@ public sealed class CalendarEndpointTests
         Assert.Equal(HttpStatusCode.Forbidden, lockedResponse.StatusCode);
         Assert.Equal(ApiProblemCodes.ParentElevationRequired, await ProblemCodeAsync(lockedResponse));
 
+        using var lockedManagementResponse = await sharedClient.GetAsync(
+            $"/api/households/{firstHousehold.Id}/calendar/managed-events/{Guid.NewGuid()}");
+        Assert.Equal(HttpStatusCode.Forbidden, lockedManagementResponse.StatusCode);
+        Assert.Equal(ApiProblemCodes.ParentElevationRequired,
+            await ProblemCodeAsync(lockedManagementResponse));
+
         using var routineResponse = await sharedClient.GetAsync(
             $"/api/households/{firstHousehold.Id}/calendar/events?from={Uri.EscapeDataString(DateTimeOffset.UtcNow.ToString("O"))}&to={Uri.EscapeDataString(DateTimeOffset.UtcNow.AddDays(1).ToString("O"))}");
         Assert.Equal(HttpStatusCode.OK, routineResponse.StatusCode);
+        var displaySettings = await sharedClient.GetFromJsonAsync<CalendarDisplaySettingsResponse>(
+            $"/api/households/{firstHousehold.Id}/calendar/display-settings");
+        Assert.NotNull(displaySettings);
+        Assert.Equal("America/New_York", displaySettings.TimeZone);
+        Assert.Equal("en-US", displaySettings.Locale);
+        Assert.Equal("sunday", displaySettings.WeekStartsOn);
         Assert.NotEqual(firstHousehold.Id, secondHousehold.Id);
     }
 

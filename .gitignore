@@ -32,3 +32,6 @@ deploy/k8s/**/secret.yaml
 deploy/k8s/**/secrets.yaml
 deploy/k8s/**/*-secret.yaml
 deploy/k8s/**/*-secrets.yaml
+
+# Private Six Labors license files
+**/sixlabors.lic

@@ -71,8 +71,8 @@ Local development does not run a background scheduler automatically. Invoke the 
 
 ## ImageSharp build license
 
-Patched ImageSharp requires a valid Six Labors license for Release builds. Supply the full key through the `SixLaborsLicenseKey` environment variable in the shell running `dotnet build` or `dotnet publish`. Keep the value in your local secret manager; do not put it in shell history, source files, frontend variables, or build arguments.
+Patched ImageSharp requires a valid Six Labors license for Release builds. Supply the complete, unchanged contents of the vendor-provided `sixlabors.lic` file (all fields, not just the `Key` value) through the `SixLaborsLicenseKey` environment variable in the shell running `dotnet build` or `dotnet publish`. Keep the value in your local secret manager; do not put it in shell history, source files, frontend variables, or build arguments.
 
-GitHub requires a repository Actions secret and a Dependabot secret, both named `SIXLABORS_LICENSE_KEY`. CI maps this value to the build environment only. Fork pull requests do not receive the license and require trusted validation before merging.
+GitHub requires a repository Actions secret and a Dependabot secret, both named `SIXLABORS_LICENSE_KEY`, with the entire license file contents as their value. CI maps this value to the build environment only. Fork pull requests do not receive the license and require trusted validation before merging.
 
 For production Docker builds, export `SixLaborsLicenseKey` securely and pass `--secret id=sixlabors_license,env=SixLaborsLicenseKey` to `docker build`. The Dockerfile requires a BuildKit secret mount for the publish step; the key is not a build argument or persistent image environment variable. Do not copy license files into the build context. The production application does not need this build secret at runtime.

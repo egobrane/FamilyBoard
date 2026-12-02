@@ -1,3 +1,4 @@
+import { memberInitials } from '../lib/memberInitials'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import { MemberAvatar } from './MemberAvatar'
@@ -84,7 +85,7 @@ export function AccountMenu({
       <button
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-label={`Account menu for ${displayName}`}
+        aria-label={`Account menu for ${displayName} (${memberInitials(displayName)})`}
         className="avatar account-menu__trigger"
         onClick={() => setIsOpen((open) => !open)}
         ref={buttonRef}

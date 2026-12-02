@@ -85,7 +85,7 @@ export function AccountMenu({
       <button
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-label={`Account menu for ${displayName} (${memberInitials(displayName)})`}
+        aria-label={`Account menu for ${displayName}, ${memberInitials(displayName)}`}
         className="avatar account-menu__trigger"
         onClick={() => setIsOpen((open) => !open)}
         ref={buttonRef}

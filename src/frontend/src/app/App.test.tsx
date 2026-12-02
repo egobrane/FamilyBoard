@@ -142,7 +142,7 @@ describe('App', () => {
     expect(screen.getAllByText('Oliver').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Zoey').length).toBeGreaterThan(0)
     expect(await screen.findByText('Feed Milo')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Account menu for Ryan Bamford (RB)' })).toHaveTextContent('RB')
+    expect(screen.getByRole('button', { name: 'Account menu for Ryan Bamford, RB' })).toHaveTextContent('RB')
 
     await user.click(screen.getByRole('button', { name: /account menu for Ryan Bamford/i }))
     await user.click(screen.getByRole('menuitem', { name: /On-screen keyboard setting: Auto/i }))

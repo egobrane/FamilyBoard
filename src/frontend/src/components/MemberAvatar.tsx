@@ -1,3 +1,4 @@
+import { memberInitials } from '../lib/memberInitials'
 import { useState } from 'react'
 import { resolveApiUrl, type HouseholdMemberPhotoResponse } from '../lib/api'
 
@@ -5,11 +6,6 @@ export interface MemberAvatarValue {
   displayName: string
   avatarColor: string | null
   photo: HouseholdMemberPhotoResponse | null
-}
-
-function initials(displayName: string) {
-  return displayName.trim().split(/\s+/).filter(Boolean).slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase()).join('') || '?'
 }
 
 export function MemberAvatar({ member, size = 'small', className = '', labelled = false }: {
@@ -32,7 +28,7 @@ export function MemberAvatar({ member, size = 'small', className = '', labelled 
       {url
         ? <img alt="" onError={() => setFailedAssetId(photo!.assetId)} src={url}
             style={{ objectPosition: `${photo!.focalX * 100}% ${photo!.focalY * 100}%` }} />
-        : <span>{initials(member.displayName)}</span>}
+        : <span>{memberInitials(member.displayName)}</span>}
     </span>
   )
 }

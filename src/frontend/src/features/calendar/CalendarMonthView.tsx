@@ -58,12 +58,12 @@ export function CalendarMonthView({
                     <td className={`${day.isCurrentMonth ? '' : 'calendar-month__day--outside'}${day.key === today ? ' calendar-month__day--today' : ''}${day.key === selectedDate ? ' calendar-month__day--selected' : ''}`} key={day.key}>
                       {day.isCurrentMonth ? (
                         <button
-                          aria-label={`${label}, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}`}
+                          aria-label={`${day.day}${day.key === today ? ' Today' : ''}, ${label}, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}`}
                           className="calendar-month__date"
                           onClick={() => onSelectDate(day.key)}
                           type="button"
                         >
-                          <span>{day.day}</span>{day.key === today && <small>Today</small>}
+                          <span>{day.day}</span>{day.key === today && <> <small>Today</small></>}
                         </button>
                       ) : <span aria-hidden="true" className="calendar-month__outside-date">{day.day}</span>}
                       {dayEvents.length > 0 && (
@@ -71,12 +71,12 @@ export function CalendarMonthView({
                           {dayEvents.slice(0, maximumVisibleEvents).map((event) => (
                             <li key={`${day.key}:${event.sourceId}:${event.id}`}>
                               <button
-                                aria-label={`${event.title}, ${formatEventTime(event, locale, timeZone)}, ${label}`}
+                                aria-label={`${event.isAllDay ? '' : `${formatEventTime(event, locale, timeZone)} `}${event.title}, ${label}`}
                                 onClick={() => onSelectDate(day.key)}
                                 style={{ '--event-color': event.color ?? '#73b49a' } as CSSProperties}
                                 type="button"
                               >
-                                <span>{event.isAllDay ? '' : formatEventTime(event, locale, timeZone)}</span>
+                                <span>{event.isAllDay ? '' : formatEventTime(event, locale, timeZone)}</span>{' '}
                                 <strong>{event.title}</strong>
                               </button>
                             </li>

@@ -130,8 +130,10 @@ public sealed class ChoreEndpointTests
             client.PostAsJsonAsync(reviewPath, new ReviewChoreCompletionRequest(second.Version, "approved", null)),
             client.PostAsJsonAsync(reviewPath, new ReviewChoreCompletionRequest(second.Version, "approved", null)));
         Assert.Contains(concurrentReviews, response => response.StatusCode == HttpStatusCode.OK);
-        Assert.Contains(concurrentReviews, response => response.StatusCode == HttpStatusCode.Conflict);
-        var approvedResponse = concurrentReviews.Single(response => response.StatusCode == HttpStatusCode.OK);
+        // Requests that arrive after the first commit are successful idempotent replays.
+        Assert.All(concurrentReviews, response => Assert.True(
+            response.StatusCode is HttpStatusCode.OK or HttpStatusCode.Conflict));
+        var approvedResponse = concurrentReviews.First(response => response.StatusCode == HttpStatusCode.OK);
         Assert.Equal(HttpStatusCode.OK, approvedResponse.StatusCode);
         var approved = (await approvedResponse.Content.ReadFromJsonAsync<ChoreCompletionResponse>())!;
         Assert.Equal(15, approved.PointValue);

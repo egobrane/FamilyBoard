@@ -152,8 +152,9 @@ internal sealed class HouseholdMemberService(FamilyDashboardDbContext dbContext)
                 HouseholdMemberUpdateStatus.Success,
                 Map(member));
         }
-        catch (PostgresException exception)
-            when (exception.SqlState == PostgresErrorCodes.SerializationFailure)
+        catch (Exception exception)
+            when (exception.GetBaseException() is PostgresException
+                { SqlState: PostgresErrorCodes.SerializationFailure })
         {
             return new HouseholdMemberUpdateResult(HouseholdMemberUpdateStatus.Conflict);
         }

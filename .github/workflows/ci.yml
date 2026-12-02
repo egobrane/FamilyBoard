@@ -91,7 +91,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Validate Azure Bicep templates
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         env:
           FAMILY_DASHBOARD_POSTGRES_ADMIN_PASSWORD: validation-only-placeholder-NotASecret1!
           FAMILY_DASHBOARD_BACKEND_IMAGE: ghcr.io/egobrane/familyboard-backend@sha256:0000000000000000000000000000000000000000000000000000000000000000

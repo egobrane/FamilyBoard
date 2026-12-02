@@ -22,6 +22,13 @@ The owner completed the core Increment 2 staging path on 2026-08-29: incremental
 
 ## Frontend
 
+The Christmas decoration browser check covers light and dark system appearance on
+wall-display and phone layouts, navigation through the decorative layer, horizontal
+overflow, static rendering with reduced motion, and hiding ornaments in forced-color
+mode. It saves light/dark screenshots in Playwright's test output. The seasonal
+styling is applied across the app through `features/theme/christmas.css` and
+`ChristmasDecorations`; it has no date-based activation or separate preference.
+
 ```sh
 cd src/frontend
 npm ci

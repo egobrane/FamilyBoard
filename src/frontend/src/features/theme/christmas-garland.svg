@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="22" viewBox="0 0 180 22" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="85" y1="8" x2="96" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff0ad"/><stop offset=".45" stop-color="#e7bc57"/><stop offset="1" stop-color="#aa7225"/>
+    </linearGradient>
+    <path id="leaf" d="M0 0C6-8 8-2 12-8C15-4 19-8 24-6C21-2 25 1 20 3C20 8 14 5 12 10C8 5 3 8 0 0Z"/>
+  </defs>
+  <path d="M-5 3Q45 15 90 4T185 3" stroke="#386747" stroke-width="2.5"/>
+  <path d="M-5 1Q45 13 90 2T185 1" stroke="#d3b263" stroke-width=".7"/>
+  <g fill="#326b4b" stroke="#224f38" stroke-width=".6">
+    <use href="#leaf" transform="translate(77 8) rotate(172) scale(.95 .75)"/>
+    <use href="#leaf" transform="translate(99 7) rotate(12) scale(.95 .75)"/>
+    <use href="#leaf" transform="translate(37 7) rotate(182) scale(.65 .6)"/>
+    <use href="#leaf" transform="translate(143 4) rotate(5) scale(.65 .6)"/>
+  </g>
+  <path d="M57 9L76 8M100 7L119 10M23 6L36 7M144 4L157 5" stroke="#87aa6d" stroke-width=".7"/>
+  <g fill="#c54544" stroke="#8f2d35" stroke-width=".5">
+    <circle cx="78" cy="6" r="2.7"/><circle cx="82" cy="8" r="2.7"/><circle cx="78" cy="10" r="2.7"/>
+    <circle cx="138" cy="5" r="2"/><circle cx="141" cy="7" r="2"/>
+  </g>
+  <path d="M87 9V6a3 3 0 0 1 6 0v3" stroke="#b58a37" stroke-width="1.4"/>
+  <circle cx="90" cy="14" r="7" fill="url(#gold)" stroke="#a67a31" stroke-width=".7"/>
+  <path d="M84 13Q90 16 96 13" stroke="#fff0b5" stroke-width=".8"/>
+  <path d="M87 18L93 15" stroke="#745025" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="87" cy="18" r="1.2" fill="#745025"/><circle cx="93" cy="15" r="1.2" fill="#745025"/>
+  <path d="M85 4Q81-1 82 4L88 6L95 3Q97-1 91 3L88 6" fill="#b73a42"/>
+</svg>

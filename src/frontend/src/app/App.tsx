@@ -37,6 +37,7 @@ import { configuration } from '../lib/configuration'
 import { lockParentAccess } from '../lib/api'
 import { TouchKeyboardProvider } from '../features/touch-keyboard/TouchKeyboardProvider'
 import { ThemeProvider } from '../features/theme/ThemeProvider'
+import { ChristmasDecorations } from '../features/theme/ChristmasDecorations'
 
 function formattedTime(date: Date) {
   return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date)
@@ -215,5 +216,5 @@ function AppContent() {
 }
 
 export function App() {
-  return <ThemeProvider><TouchKeyboardProvider><AppContent /></TouchKeyboardProvider></ThemeProvider>
+  return <ThemeProvider><ChristmasDecorations /><TouchKeyboardProvider><AppContent /></TouchKeyboardProvider></ThemeProvider>
 }

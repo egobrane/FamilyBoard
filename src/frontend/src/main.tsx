@@ -6,6 +6,7 @@ import { AuthenticationProvider } from './features/authentication/Authentication
 import { PwaUpdateProvider } from './features/pwa/PwaUpdateProvider'
 import './styles/tokens.css'
 import './styles/global.css'
+import './features/theme/christmas.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

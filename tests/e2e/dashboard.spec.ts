@@ -956,6 +956,25 @@ test('account menu supports keyboard access and signs out through the API', asyn
   await expect(page.getByRole('heading', { name: /bring the whole family/i })).toBeVisible()
 })
 
+test('Christmas decorations stay static and let household navigation work in both themes', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
+    const frame = page.locator('.christmas-frame')
+    await expect(frame).toHaveAttribute('aria-hidden', 'true')
+    await expect(frame).toHaveCSS('pointer-events', 'none')
+    await expect(frame).toHaveCSS('animation-name', 'none')
+    expect(await page.locator('body').evaluate((body) => getComputedStyle(body).backgroundImage)).toContain('radial-gradient')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.getByRole('link', { name: 'Calendar', exact: true }).click()
+    await expect(page).toHaveURL(/\/calendar$/)
+    await page.screenshot({ path: test.info().outputPath(`christmas-${colorScheme}.png`), fullPage: true })
+  }
+  await page.emulateMedia({ forcedColors: 'active' })
+  await expect(page.locator('.christmas-frame')).toBeHidden()
+})
+
 test('appearance preference persists while interactive focus remains visible', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')

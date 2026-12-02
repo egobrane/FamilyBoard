@@ -1,0 +1,56 @@
+/* A quiet dusting behind the cards; no animation or additional rendering loop. */
+body {
+  --holiday-snow: rgb(110 148 148 / 24%);
+  background-image:
+    radial-gradient(circle at 16px 24px, var(--holiday-snow) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 67px 79px, var(--holiday-snow) 1.7px, transparent 2.3px),
+    radial-gradient(circle at 111px 43px, var(--holiday-snow) 1px, transparent 1.6px),
+    radial-gradient(ellipse at 10% 0%, rgb(184 220 205 / 24%), transparent 60%),
+    radial-gradient(ellipse at 95% 100%, rgb(239 155 131 / 12%), transparent 55%);
+  background-size: 137px 151px, 211px 193px, 293px 239px, 100% 100%, 100% 100%;
+  background-color: var(--color-canvas);
+}
+
+:root[data-theme='dark'] body {
+  --holiday-snow: rgb(227 242 239 / 19%);
+}
+
+.christmas-frame {
+  --garland-depth: 22px;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+
+.christmas-frame__edge {
+  position: absolute;
+  width: 100%;
+  height: var(--garland-depth);
+  background: url('./christmas-garland.svg') repeat-x center top / 180px var(--garland-depth);
+  filter: drop-shadow(0 1px 1px rgb(25 45 34 / 18%));
+}
+
+.christmas-frame__edge--top { top: 0; left: 0; }
+.christmas-frame__edge--bottom { bottom: 0; left: 0; transform: rotate(180deg); }
+.christmas-frame__edge--left,
+.christmas-frame__edge--right {
+  width: 100vh;
+  width: 100dvh;
+  transform-origin: top left;
+}
+.christmas-frame__edge--left { top: 0; left: var(--garland-depth); transform: rotate(90deg); }
+.christmas-frame__edge--right { top: 100%; left: calc(100% - var(--garland-depth)); transform: rotate(-90deg); }
+
+@media (max-width: 700px) {
+  .christmas-frame { --garland-depth: 12px; }
+  .christmas-frame__edge { background-size: 130px var(--garland-depth); }
+}
+
+@media print, (forced-colors: active) {
+  .christmas-frame { display: none; }
+  body { background-image: none; }
+}
